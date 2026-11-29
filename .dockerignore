@@ -1,0 +1,12 @@
+.git
+.vscode
+frontend
+**/node_modules
+**/dist
+**/target
+.env
+.env.*
+!.env.example
+*.log
+*.zip
+*.tar.gz
