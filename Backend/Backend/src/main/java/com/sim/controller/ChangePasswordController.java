@@ -17,6 +17,8 @@ import java.util.Optional;
 @RequestMapping("/api/auth")
 public class ChangePasswordController {
 
+    private static final int MIN_PASSWORD_LENGTH = 8;
+
     @Autowired
     private UserRepository userRepository;
 
@@ -34,6 +36,11 @@ public class ChangePasswordController {
         if (currentPassword == null || currentPassword.isBlank()
                 || newPassword == null || newPassword.isBlank()) {
             return ResponseEntity.badRequest().body(Map.of("error", "Current password and new password are required."));
+        }
+
+        if (newPassword.length() < MIN_PASSWORD_LENGTH) {
+            return ResponseEntity.badRequest().body(Map.of("error",
+                    "New password must be at least " + MIN_PASSWORD_LENGTH + " characters long."));
         }
 
         HttpSession session = request.getSession(false);

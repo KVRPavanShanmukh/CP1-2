@@ -38,37 +38,76 @@ public class AuthController {
     @Autowired
     private AuthCodeService authCodeService;
     
-    private ConcurrentHashMap<String, Integer> attempts = new ConcurrentHashMap<>();
-    private ConcurrentHashMap<String, Long> lockout = new ConcurrentHashMap<>();
+    private static final int MAX_FAILED_ATTEMPTS = 5;
+    private static final int MIN_PASSWORD_LENGTH = 8;
+    private static final long ATTEMPT_WINDOW_MS = 15 * 60 * 1000L; // 15 min
+    private static final long LOCKOUT_DURATION_MS = 60 * 1000L; // 1 min
+
+    private static final class AttemptRecord {
+        int count;
+        long expiresAt;
+    }
+
+    private final ConcurrentHashMap<String, AttemptRecord> attempts = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Long> lockout = new ConcurrentHashMap<>();
+
+    private String resolveClientIp(HttpServletRequest request) {
+        String ip = request != null ? request.getRemoteAddr() : null;
+        return (ip == null || ip.isBlank()) ? "unknown" : ip;
+    }
+
+    private void evictExpired(long now) {
+        lockout.entrySet().removeIf(entry -> now >= entry.getValue());
+        attempts.entrySet().removeIf(entry -> now >= entry.getValue().expiresAt);
+    }
 
     private boolean isRateLimited(String ip) {
-        if (lockout.containsKey(ip) && System.currentTimeMillis() < lockout.get(ip)) {
-            return true;
-        }
-        return false;
+        long now = System.currentTimeMillis();
+        evictExpired(now);
+        Long lockedUntil = lockout.get(ip);
+        return lockedUntil != null && now < lockedUntil;
     }
-    
+
     private void recordAttempt(String ip) {
-        attempts.put(ip, attempts.getOrDefault(ip, 0) + 1);
-        if (attempts.get(ip) > 5) {
-            lockout.put(ip, System.currentTimeMillis() + 60000); // 1 min
-            attempts.remove(ip);
+        long now = System.currentTimeMillis();
+        evictExpired(now);
+        AttemptRecord record = attempts.compute(ip, (key, existing) -> {
+            if (existing == null || now >= existing.expiresAt) {
+                AttemptRecord fresh = new AttemptRecord();
+                fresh.count = 1;
+                fresh.expiresAt = now + ATTEMPT_WINDOW_MS;
+                return fresh;
+            }
+            existing.count++;
+            existing.expiresAt = now + ATTEMPT_WINDOW_MS;
+            return existing;
+        });
+        if (record.count > MAX_FAILED_ATTEMPTS) {
+            lockout.put(ip, now + LOCKOUT_DURATION_MS);
         }
     }
 
     @PostMapping("/signup")
     public ResponseEntity<?> signup(@RequestBody Map<String, String> payload, HttpServletRequest request) {
-        String ip = request.getRemoteAddr();
+        String ip = resolveClientIp(request);
         if (isRateLimited(ip)) return ResponseEntity.status(429).body(Map.of("error", "Rate limit exceeded"));
 
         String username = payload.get("username");
         String password = payload.get("password");
 
         if (username == null || username.isBlank() || password == null || password.isBlank()) {
+            recordAttempt(ip);
             return ResponseEntity.badRequest().body(Map.of("error", "Username and password are required."));
         }
 
+        if (password.length() < MIN_PASSWORD_LENGTH) {
+            recordAttempt(ip);
+            return ResponseEntity.badRequest().body(Map.of("error",
+                    "Password must be at least " + MIN_PASSWORD_LENGTH + " characters long."));
+        }
+
         if (userRepository.findByUsername(username).isPresent()) {
+            recordAttempt(ip);
             return ResponseEntity.badRequest().body(Map.of("error", "Username already exists"));
         }
 
@@ -97,7 +136,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> payload, HttpServletRequest request) {
-        String ip = request.getRemoteAddr();
+        String ip = resolveClientIp(request);
         if (isRateLimited(ip)) return ResponseEntity.status(429).body(Map.of("error", "Rate limit exceeded"));
 
         String username = payload.get("username");
@@ -127,16 +166,22 @@ public class AuthController {
         }
 
         if (!user.isActive()) {
+            recordAttempt(ip);
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Account is deactivated."));
         }
 
         // Success
         attempts.remove(ip);
+        lockout.remove(ip);
         user.setLastLoginAt(Instant.now());
         userRepository.save(user);
         auditLogRepository.save(new AuditLog("LOGIN_SUCCESS", user.getId(), user.getId(), ""));
 
+        boolean hadExistingSession = request.getSession(false) != null;
         HttpSession session = request.getSession(true);
+        if (hadExistingSession) {
+            request.changeSessionId();
+        }
         session.setAttribute("USER_ID", user.getId());
 
         Map<String, Object> resp = new HashMap<>();

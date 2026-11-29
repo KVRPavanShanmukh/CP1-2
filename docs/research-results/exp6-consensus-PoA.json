@@ -6,7 +6,7 @@
       "status" : "COMPLETED",
       "randomSeed" : 1,
       "configuration" : {
-        "id" : "7224b4b2-ce85-427f-9249-2355a3562fbe",
+        "id" : "6384a65b-73c8-4022-beda-4e056692723f",
         "nodeCount" : 6,
         "consensusType" : "PoW",
         "networkTopology" : "Erdos-Renyi",
@@ -14,7 +14,7 @@
         "slotDuration" : 1.0,
         "status" : "CREATED",
         "randomSeed" : 1,
-        "createdAt" : "2026-11-19T19:29:58.101197700Z",
+        "createdAt" : "2026-11-29T03:38:02.953835600Z",
         "byzantineRatio" : 0.0,
         "byzantineBehaviorEnabled" : false,
         "byzantineAttackMode" : "EQUIVOCATION",
@@ -36,7 +36,7 @@
       },
       "consensusType" : "PoW",
       "simulationTicks" : 8,
-      "durationMillis" : 0,
+      "durationMillis" : 8,
       "metrics" : {
         "tick" : 8,
         "blocksProduced" : 2,
@@ -83,7 +83,7 @@
       "status" : "COMPLETED",
       "randomSeed" : 2,
       "configuration" : {
-        "id" : "3cf38589-833f-4ee4-8b54-aace7181b1b3",
+        "id" : "9c1c51e6-1217-413d-84f8-80f0265de996",
         "nodeCount" : 6,
         "consensusType" : "PoW",
         "networkTopology" : "Erdos-Renyi",
@@ -91,7 +91,7 @@
         "slotDuration" : 1.0,
         "status" : "CREATED",
         "randomSeed" : 2,
-        "createdAt" : "2026-11-19T19:29:58.101197700Z",
+        "createdAt" : "2026-11-29T03:38:02.953835600Z",
         "byzantineRatio" : 0.0,
         "byzantineBehaviorEnabled" : false,
         "byzantineAttackMode" : "EQUIVOCATION",
@@ -113,7 +113,7 @@
       },
       "consensusType" : "PoW",
       "simulationTicks" : 8,
-      "durationMillis" : 0,
+      "durationMillis" : 9,
       "metrics" : {
         "tick" : 8,
         "blocksProduced" : 5,
@@ -160,7 +160,7 @@
       "status" : "COMPLETED",
       "randomSeed" : 3,
       "configuration" : {
-        "id" : "4e628a2f-2fb2-4291-9423-89c2e5d23012",
+        "id" : "6314fa40-9bc1-4a52-9e70-8405fa94eff0",
         "nodeCount" : 6,
         "consensusType" : "PoW",
         "networkTopology" : "Erdos-Renyi",
@@ -168,7 +168,7 @@
         "slotDuration" : 1.0,
         "status" : "CREATED",
         "randomSeed" : 3,
-        "createdAt" : "2026-11-19T19:29:58.101197700Z",
+        "createdAt" : "2026-11-29T03:38:02.953835600Z",
         "byzantineRatio" : 0.0,
         "byzantineBehaviorEnabled" : false,
         "byzantineAttackMode" : "EQUIVOCATION",
@@ -190,7 +190,7 @@
       },
       "consensusType" : "PoW",
       "simulationTicks" : 8,
-      "durationMillis" : 3,
+      "durationMillis" : 0,
       "metrics" : {
         "tick" : 8,
         "blocksProduced" : 7,
@@ -237,7 +237,7 @@
       "status" : "COMPLETED",
       "randomSeed" : 4,
       "configuration" : {
-        "id" : "c100e616-bb1f-4786-afeb-a9884f650a0a",
+        "id" : "b3f79ee6-4e52-4e53-907b-64fdc9f1a2ed",
         "nodeCount" : 6,
         "consensusType" : "PoW",
         "networkTopology" : "Erdos-Renyi",
@@ -245,7 +245,7 @@
         "slotDuration" : 1.0,
         "status" : "CREATED",
         "randomSeed" : 4,
-        "createdAt" : "2026-11-19T19:29:58.101197700Z",
+        "createdAt" : "2026-11-29T03:38:02.953835600Z",
         "byzantineRatio" : 0.0,
         "byzantineBehaviorEnabled" : false,
         "byzantineAttackMode" : "EQUIVOCATION",
@@ -267,7 +267,7 @@
       },
       "consensusType" : "PoW",
       "simulationTicks" : 8,
-      "durationMillis" : 6,
+      "durationMillis" : 8,
       "metrics" : {
         "tick" : 8,
         "blocksProduced" : 2,
@@ -314,7 +314,7 @@
       "status" : "COMPLETED",
       "randomSeed" : 5,
       "configuration" : {
-        "id" : "f73fce14-0c40-4b32-a1b2-84460e10bc95",
+        "id" : "f827bc19-ab1e-4856-a7c6-31d6b8059cf9",
         "nodeCount" : 6,
         "consensusType" : "PoW",
         "networkTopology" : "Erdos-Renyi",
@@ -322,7 +322,7 @@
         "slotDuration" : 1.0,
         "status" : "CREATED",
         "randomSeed" : 5,
-        "createdAt" : "2026-11-19T19:29:58.101197700Z",
+        "createdAt" : "2026-11-29T03:38:02.953835600Z",
         "byzantineRatio" : 0.0,
         "byzantineBehaviorEnabled" : false,
         "byzantineAttackMode" : "EQUIVOCATION",
@@ -344,7 +344,7 @@
       },
       "consensusType" : "PoW",
       "simulationTicks" : 8,
-      "durationMillis" : 3,
+      "durationMillis" : 8,
       "metrics" : {
         "tick" : 8,
         "blocksProduced" : 5,
@@ -752,8 +752,8 @@
     "meanMessagesDropped" : 0.0,
     "meanPropagationDelay" : 5.95028417163967,
     "meanBlockPropagationDelay" : 3.5277777777777777,
-    "sampleCount" : 5,
-    "attemptedRuns" : 5
+    "attemptedRuns" : 5,
+    "sampleCount" : 5
   },
   "treatments" : [ {
     "treatmentName" : "E6-treatment-PoA",
@@ -775,7 +775,7 @@
         "status" : "COMPLETED",
         "randomSeed" : 1,
         "configuration" : {
-          "id" : "6d576859-e252-445d-85ba-f212beab8fa2",
+          "id" : "69dd8570-a08f-4691-a67b-50016972df84",
           "nodeCount" : 6,
           "consensusType" : "PoA",
           "networkTopology" : "Erdos-Renyi",
@@ -783,7 +783,7 @@
           "slotDuration" : 1.0,
           "status" : "CREATED",
           "randomSeed" : 1,
-          "createdAt" : "2026-11-19T19:29:58.101197700Z",
+          "createdAt" : "2026-11-29T03:38:02.953835600Z",
           "byzantineRatio" : 0.0,
           "byzantineBehaviorEnabled" : false,
           "byzantineAttackMode" : "EQUIVOCATION",
@@ -852,7 +852,7 @@
         "status" : "COMPLETED",
         "randomSeed" : 2,
         "configuration" : {
-          "id" : "be05b26f-11d4-4c74-a80d-a362351fcecb",
+          "id" : "1296f100-69e8-4f99-9e06-de088210c05c",
           "nodeCount" : 6,
           "consensusType" : "PoA",
           "networkTopology" : "Erdos-Renyi",
@@ -860,7 +860,7 @@
           "slotDuration" : 1.0,
           "status" : "CREATED",
           "randomSeed" : 2,
-          "createdAt" : "2026-11-19T19:29:58.101197700Z",
+          "createdAt" : "2026-11-29T03:38:02.953835600Z",
           "byzantineRatio" : 0.0,
           "byzantineBehaviorEnabled" : false,
           "byzantineAttackMode" : "EQUIVOCATION",
@@ -882,7 +882,7 @@
         },
         "consensusType" : "PoA",
         "simulationTicks" : 8,
-        "durationMillis" : 0,
+        "durationMillis" : 9,
         "metrics" : {
           "tick" : 8,
           "blocksProduced" : 8,
@@ -929,7 +929,7 @@
         "status" : "COMPLETED",
         "randomSeed" : 3,
         "configuration" : {
-          "id" : "c2fb305f-a488-4b5e-8201-d1211030ff30",
+          "id" : "ba47fe50-8746-4dab-a34c-c923e31f127c",
           "nodeCount" : 6,
           "consensusType" : "PoA",
           "networkTopology" : "Erdos-Renyi",
@@ -937,7 +937,7 @@
           "slotDuration" : 1.0,
           "status" : "CREATED",
           "randomSeed" : 3,
-          "createdAt" : "2026-11-19T19:29:58.101197700Z",
+          "createdAt" : "2026-11-29T03:38:02.953835600Z",
           "byzantineRatio" : 0.0,
           "byzantineBehaviorEnabled" : false,
           "byzantineAttackMode" : "EQUIVOCATION",
@@ -959,7 +959,7 @@
         },
         "consensusType" : "PoA",
         "simulationTicks" : 8,
-        "durationMillis" : 8,
+        "durationMillis" : 5,
         "metrics" : {
           "tick" : 8,
           "blocksProduced" : 8,
@@ -1006,7 +1006,7 @@
         "status" : "COMPLETED",
         "randomSeed" : 4,
         "configuration" : {
-          "id" : "f218286d-cf99-475e-8eea-0a950c6521b8",
+          "id" : "2eaa62d1-d393-4803-9e9f-43b8efd0730f",
           "nodeCount" : 6,
           "consensusType" : "PoA",
           "networkTopology" : "Erdos-Renyi",
@@ -1014,7 +1014,7 @@
           "slotDuration" : 1.0,
           "status" : "CREATED",
           "randomSeed" : 4,
-          "createdAt" : "2026-11-19T19:29:58.101197700Z",
+          "createdAt" : "2026-11-29T03:38:02.953835600Z",
           "byzantineRatio" : 0.0,
           "byzantineBehaviorEnabled" : false,
           "byzantineAttackMode" : "EQUIVOCATION",
@@ -1036,7 +1036,7 @@
         },
         "consensusType" : "PoA",
         "simulationTicks" : 8,
-        "durationMillis" : 5,
+        "durationMillis" : 3,
         "metrics" : {
           "tick" : 8,
           "blocksProduced" : 8,
@@ -1083,7 +1083,7 @@
         "status" : "COMPLETED",
         "randomSeed" : 5,
         "configuration" : {
-          "id" : "ce2502eb-c191-4fb1-8a20-c4a92fdec10c",
+          "id" : "0ccc9d60-fe23-4ea7-a882-c9cdc38d53a6",
           "nodeCount" : 6,
           "consensusType" : "PoA",
           "networkTopology" : "Erdos-Renyi",
@@ -1091,7 +1091,7 @@
           "slotDuration" : 1.0,
           "status" : "CREATED",
           "randomSeed" : 5,
-          "createdAt" : "2026-11-19T19:29:58.101197700Z",
+          "createdAt" : "2026-11-29T03:38:02.953835600Z",
           "byzantineRatio" : 0.0,
           "byzantineBehaviorEnabled" : false,
           "byzantineAttackMode" : "EQUIVOCATION",
@@ -1113,7 +1113,7 @@
         },
         "consensusType" : "PoA",
         "simulationTicks" : 8,
-        "durationMillis" : 2,
+        "durationMillis" : 5,
         "metrics" : {
           "tick" : 8,
           "blocksProduced" : 8,
@@ -1521,8 +1521,8 @@
       "meanMessagesDropped" : 0.0,
       "meanPropagationDelay" : 5.986557094074824,
       "meanBlockPropagationDelay" : 5.637216117216117,
-      "sampleCount" : 5,
-      "attemptedRuns" : 5
+      "attemptedRuns" : 5,
+      "sampleCount" : 5
     },
     "comparisons" : [ {
       "metric" : "blocksProduced",

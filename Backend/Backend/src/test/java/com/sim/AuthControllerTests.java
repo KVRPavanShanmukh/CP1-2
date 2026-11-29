@@ -1,6 +1,7 @@
 package com.sim;
 
 import com.sim.config.DataSeeder;
+import com.sim.config.SecurityConfig;
 import com.sim.controller.AuthController;
 import com.sim.controller.ChangePasswordController;
 import com.sim.model.AuditLog;
@@ -15,10 +16,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
@@ -238,5 +242,130 @@ class AuthControllerTests {
         assertTrue(userRepository.findByUsername("admin").isPresent());
         assertTrue(userRepository.findByUsername("pavan").isPresent());
         assertTrue(userRepository.findByUsername("sarah").isPresent());
+    }
+
+    @Test
+    void loginRotatesExistingSessionIdToPreventSessionFixation() {
+        User user = new User();
+        user.setId("u1");
+        user.setUsername("alice");
+        user.setPasswordHash(passwordEncoder.encode("secretPass1"));
+        user.setUid("UE123456");
+        user.setRole(Role.USER);
+        user.setActive(true);
+        userRepository.save(user);
+
+        MockHttpServletRequest req = new MockHttpServletRequest();
+        String oldSessionId = req.getSession(true).getId();
+
+        ResponseEntity<?> res = authController.login(
+                Map.of("username", "alice", "password", "secretPass1"), req);
+
+        assertEquals(HttpStatus.OK, res.getStatusCode());
+        assertNotNull(req.getSession(false));
+        assertNotEquals(oldSessionId, req.getSession(false).getId());
+        assertEquals("u1", req.getSession(false).getAttribute("USER_ID"));
+    }
+
+    @Test
+    void signupAndChangePasswordEnforceMinimumPasswordLength() {
+        MockHttpServletRequest signupReq = new MockHttpServletRequest();
+        ResponseEntity<?> shortSignup = authController.signup(
+                Map.of("username", "shortpw", "password", "1234567"), signupReq);
+        assertEquals(HttpStatus.BAD_REQUEST, shortSignup.getStatusCode());
+        assertTrue(userRepository.findByUsername("shortpw").isEmpty());
+
+        User user = new User();
+        user.setId("u1");
+        user.setUsername("alice");
+        user.setPasswordHash(passwordEncoder.encode("validPass1"));
+        user.setActive(true);
+        userRepository.save(user);
+
+        MockHttpServletRequest changeReq = new MockHttpServletRequest();
+        changeReq.getSession(true).setAttribute("USER_ID", "u1");
+        ResponseEntity<?> shortChange = changePasswordController.changePassword(
+                Map.of("currentPassword", "validPass1", "newPassword", "short7"), changeReq);
+        assertEquals(HttpStatus.BAD_REQUEST, shortChange.getStatusCode());
+        assertTrue(passwordEncoder.matches("validPass1", user.getPasswordHash()));
+    }
+
+    @Test
+    void rateLimitingCountsFailedSignupsAndInactiveLogins() {
+        User disabled = new User();
+        disabled.setId("u-disabled");
+        disabled.setUsername("disabledUser");
+        disabled.setPasswordHash(passwordEncoder.encode("validPass1"));
+        disabled.setActive(false);
+        userRepository.save(disabled);
+
+        for (int i = 0; i < 3; i++) {
+            MockHttpServletRequest signupReq = new MockHttpServletRequest();
+            signupReq.setRemoteAddr("10.0.0.5");
+            ResponseEntity<?> res = authController.signup(
+                    Map.of("username", "user" + i, "password", "short"), signupReq);
+            assertEquals(HttpStatus.BAD_REQUEST, res.getStatusCode());
+        }
+
+        for (int i = 0; i < 3; i++) {
+            MockHttpServletRequest loginReq = new MockHttpServletRequest();
+            loginReq.setRemoteAddr("10.0.0.5");
+            ResponseEntity<?> res = authController.login(
+                    Map.of("username", "disabledUser", "password", "validPass1"), loginReq);
+            assertEquals(HttpStatus.FORBIDDEN, res.getStatusCode());
+        }
+
+        MockHttpServletRequest blockedReq = new MockHttpServletRequest();
+        blockedReq.setRemoteAddr("10.0.0.5");
+        ResponseEntity<?> limitedRes = authController.login(
+                Map.of("username", "disabledUser", "password", "validPass1"), blockedReq);
+        assertEquals(HttpStatus.TOO_MANY_REQUESTS, limitedRes.getStatusCode());
+    }
+
+    @Test
+    void mustChangePasswordFilterBlocksNonAuthEndpointsUntilCleared() throws Exception {
+        User user = new User();
+        user.setId("u-admin");
+        user.setUsername("admin");
+        user.setPasswordHash(passwordEncoder.encode("initialPass1"));
+        user.setActive(true);
+        user.setMustChangePassword(true);
+        userRepository.save(user);
+
+        SecurityConfig securityConfig = new SecurityConfig();
+        OncePerRequestFilter filter = securityConfig.mustChangePasswordFilter(userRepository);
+
+        MockHttpServletRequest blockedReq = new MockHttpServletRequest("POST", "/api/simulations/start");
+        blockedReq.getSession(true).setAttribute("USER_ID", "u-admin");
+        MockHttpServletResponse blockedRes = new MockHttpServletResponse();
+        MockFilterChain blockedChain = new MockFilterChain();
+        filter.doFilter(blockedReq, blockedRes, blockedChain);
+
+        assertEquals(403, blockedRes.getStatus());
+        assertTrue(blockedRes.getContentAsString().contains("Password change required"));
+        assertNull(blockedChain.getRequest());
+
+        for (String allowedPath : List.of("/api/auth/me", "/api/auth/change-password", "/api/change-password")) {
+            MockHttpServletRequest allowedReq = new MockHttpServletRequest("POST", allowedPath);
+            allowedReq.getSession(true).setAttribute("USER_ID", "u-admin");
+            MockHttpServletResponse allowedRes = new MockHttpServletResponse();
+            MockFilterChain allowedChain = new MockFilterChain();
+            filter.doFilter(allowedReq, allowedRes, allowedChain);
+
+            assertEquals(200, allowedRes.getStatus());
+            assertNotNull(allowedChain.getRequest());
+        }
+
+        user.setMustChangePassword(false);
+        userRepository.save(user);
+
+        MockHttpServletRequest postChangeReq = new MockHttpServletRequest("POST", "/api/simulations/start");
+        postChangeReq.getSession(true).setAttribute("USER_ID", "u-admin");
+        MockHttpServletResponse postChangeRes = new MockHttpServletResponse();
+        MockFilterChain postChangeChain = new MockFilterChain();
+        filter.doFilter(postChangeReq, postChangeRes, postChangeChain);
+
+        assertEquals(200, postChangeRes.getStatus());
+        assertNotNull(postChangeChain.getRequest());
     }
 }
